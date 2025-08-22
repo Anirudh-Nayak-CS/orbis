@@ -243,6 +243,7 @@ model ProjectSubmission {
   description String
   githubUrl   String?
   demoUrl     String?
+  images      String[]                             // added images field 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)

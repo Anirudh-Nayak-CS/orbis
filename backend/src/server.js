@@ -20,7 +20,7 @@ app.use(cors({
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
-
+console.log(process.env.DATABASE_URL)
 // Parse JSON bodies
 app.use(express.json());
 
