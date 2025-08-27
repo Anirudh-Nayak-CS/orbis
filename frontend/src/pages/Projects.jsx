@@ -55,9 +55,23 @@ function Projects() {
      navigate('/submit-project')
   }
 
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error}</div>;
+    if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gray-900"></div>
+      </div>
+    );
+  }
 
+  if (error) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+          {error}
+        </div>
+      </div>
+    );
+  }
   return (
     <>
      <div className="container mx-auto mt-8">
@@ -83,8 +97,28 @@ function Projects() {
             <h2 className="text-xl font-bold pt-4 text-center">{project.title}</h2>
             <p className="text-gray-600">{project.description}</p>
             <div className="flex justify-between gap-4 mt-auto pt-4">
-              <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="text-red-500 ">GitHub</a>
-              <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500">Demo</a>
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-red-500"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  GitHub
+                </a>
+              )}
+              {project.demoUrl && (
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-500"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Demo
+                </a>
+              )}
             </div>
           </div>
         ))}

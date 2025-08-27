@@ -62,7 +62,7 @@ const Events = () => {
           const createdEvents = completeEvents.filter(event => event.createdById === user.id);
           setEvents(createdEvents);
         } else if(selected === 'Drafts') {
-          const myDrafts = drafts.filter(draft => draft.createdById === user.id);
+          const myDrafts = draftedEvents.filter(draft => draft.createdById === user.id);
           setEvents(myDrafts);
         } else {
           setEvents(completeEvents);
@@ -274,7 +274,7 @@ const Events = () => {
                 <p className="text-gray-600 mb-2">{event.tagline}</p>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-gray-500">
-                    {new Date(event.timeline.eventStart).toLocaleDateString()}
+                    {event.timeline?.eventStart? new Date(event.timeline.eventStart).toLocaleDateString() : '-'}
                   </span>
                   <div className="flex items-center gap-2">
                     <span className={`px-2 py-1 rounded text-sm ${

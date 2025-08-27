@@ -4,26 +4,52 @@ import axios from 'axios';
 const API_URL = import.meta.env.VITE_API_URL;
 
 const ProjectInfo = () => {
-  const [project,setProject]=useState('');
-  const { projectId } = useParams();
-  
+  const [project,setProject]=useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  if (!projectId) {
-    return <div className="text-center mt-28">No project data available.</div>;
-  }
- 
+  const { projectId } = useParams();
   
   useEffect( ()=> {
     const getProject=async ()=> {
+      try {
       const response = await axios.get(`${API_URL}/api/projects/${projectId}`, { withCredentials: true });
-      if(!response)
+      if(!response || !response.data) {
         console.log("failed to fetch project Info.");
-        setProject(response.data);
+        setLoading(false);
+        return;
+      }        
+      setProject(response.data);    
+      setLoading(false);
+      }
+      catch (err) {
+        console.log("Error while fetching projects. ",err);
+        setError(err.message);
+        setLoading(false);
+      }
+     
     }
     getProject();
-  },[])
+    
+  },[projectId])
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gray-900"></div>
+      </div>
+    );
+  }
 
+  if (error) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+          {error}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>

@@ -43,6 +43,10 @@ export const submitProject = async (req, res) => {
   let imageUploaded = []; 
   try {
     console.log('req.auth.payload.sub:', req.auth.payload.sub);
+    
+    if(!req.auth?.payload?.sub){
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
     const auth0UserId = req.auth.payload.sub;
     console.log('Auth0 User ID from Token:', auth0UserId);
     
@@ -69,6 +73,7 @@ export const submitProject = async (req, res) => {
       where: {
         teamId: parseInt(teamId),
         userId: user.id, 
+        team:{eventId: parseInt(eventId)},
       }
     });
 
@@ -121,8 +126,12 @@ export const getProjectById = async (req, res) => {
   try {
     const { id } = req.params;
     
+    const projectId = Number(id);
+    if (!Number.isInteger(projectId)) {
+      return res.status(400).json({ error: 'Invalid project id' });
+    }
     const project = await prisma.projectSubmission.findUnique({
-      where: { id: parseInt(id) },
+      where: { id: projectId },
       
         include: {
           event: true, 

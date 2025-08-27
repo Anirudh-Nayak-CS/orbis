@@ -11,9 +11,16 @@ export const getTeams = async (req, res) => {
     const user=await prisma.user.findFirst({
       where:{
         auth0Id:userAuth0Id,
-      }
+      },
+      select:{
+        id:true,
+      },
     })
-    
+
+    if(!user) {
+      return res.status(404).json({error:"User not found."});
+    }
+
     const teams = await prisma.team.findMany({
       where: {
         members: {
@@ -50,8 +57,19 @@ export const getTeams = async (req, res) => {
 export const createTeam = async (req, res) => {
   try {
     const { eventId, name } = req.body;
-    const userId = req.auth.payload.sub;
+     const userAuth0Id=req.auth.payload.sub;
+    const user=await prisma.user.findFirst({
+      where:{
+        auth0Id:userAuth0Id,
+      },
+      select:{
+        id:true,
+      },
+    })
 
+    if(!user) {
+      return res.status(404).json({error:"User not found."});
+    }
     // Generate a random hash code
     const hashCode = crypto.randomBytes(4).toString('hex').toUpperCase();
 
@@ -62,7 +80,7 @@ export const createTeam = async (req, res) => {
         hashCode,
         members: {
           create: {
-            userId: userId,
+            userId: user.id,
             role: 'LEADER'
           }
         }
@@ -83,7 +101,19 @@ export const createTeam = async (req, res) => {
 export const joinTeam = async (req, res) => {
   try {
     const { eventId, hashCode } = req.body;
-    const userId = req.auth.payload.sub;
+    const userAuth0Id=req.auth.payload.sub;
+    const user=await prisma.user.findFirst({
+      where:{
+        auth0Id:userAuth0Id,
+      },
+      select:{
+        id:true,
+      },
+    })
+
+    if(!user) {
+      return res.status(404).json({error:"User not found."});
+    }
 
     const team = await prisma.team.findFirst({
       where: {
@@ -99,7 +129,7 @@ export const joinTeam = async (req, res) => {
     const member = await prisma.teamMember.create({
       data: {
         teamId: team.id,
-        userId: userId,
+        userId: user.id,
         role: 'MEMBER'
       }
     });
