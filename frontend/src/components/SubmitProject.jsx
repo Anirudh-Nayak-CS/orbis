@@ -2,8 +2,11 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useAuth0 } from '@auth0/auth0-react';
+import { uploadImage } from '../helpers/images'; // Import uploadImage
 
 const SubmitProject = () => {
+ 
   const [formData, setFormData] = useState({
     event_id: '',
     team_id: '',
@@ -11,12 +14,15 @@ const SubmitProject = () => {
     description: '',
     github_url: '',
     demo_url: '',
+    images:[],
   });
   const [events, setEvents] = useState([]);
   const [teams, setTeams] = useState([]);
   const [error, setError] = useState('');
+  const [chosenFiles, setChosenFiles] = useState([]); 
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user}=useAuth();
+  const {getAccessTokenSilently } = useAuth0();
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -31,7 +37,13 @@ const SubmitProject = () => {
 
     const fetchTeams = async () => {
       try {
-        const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/teams`, { withCredentials: true });
+        const token = await getAccessTokenSilently();
+        const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/teams`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          withCredentials: true
+        });
         setTeams(response.data);
       } catch (error) {
         console.error('Error fetching teams:', error);
@@ -44,15 +56,44 @@ const SubmitProject = () => {
   }, []);
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (e.target.name === 'images') {
+      setChosenFiles(Array.from(e.target.files));
+    } else {
+      setFormData({ ...formData, [e.target.name]: e.target.value });
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/projects`, formData, { withCredentials: true });
+      const token = await getAccessTokenSilently(); 
+      
+      // Uploading images 
+      const imageUrls = await Promise.all(
+        chosenFiles.map(async file => {
+          const result = await uploadImage(file);
+          return result.publicUrl;     // Extracting only the publicUrl
+        })
+      );
+      
+      const projectData = { 
+        title: formData.title,
+        description: formData.description,
+        eventId:parseInt(formData.event_id),
+        teamId:parseInt(formData.team_id),
+        githubUrl:formData.github_url,
+        demoUrl:formData.demo_url,
+        images: imageUrls, 
+      };
+
+      const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/projects`, projectData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        
+        }, withCredentials: true });
+        
       console.log('Project submitted:', response.data);
-      navigate(`/events/${formData.event_id}`);
+      navigate('/showcase')
     } catch (error) {
       console.error('Error submitting project:', error);
       setError('Failed to submit project. Please try again.');
@@ -64,9 +105,9 @@ const SubmitProject = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8 ">
       <div className="px-4 py-6 sm:px-0">
-        <h1 className="text-2xl font-semibold text-gray-900">Submit Project</h1>
+        <h1 className="text-2xl font-semibold text-gray-900 pt-8">Submit Project</h1>
         {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
         <form onSubmit={handleSubmit} className="mt-5 space-y-6">
           <div>
@@ -164,10 +205,22 @@ const SubmitProject = () => {
             />
           </div>
           <div>
+            <label htmlFor="images" className="block text-sm font-medium text-gray-700">
+              Images
+            </label>
+            <input
+              type="file"
+              name="images"
+              id="images"
+              onChange={handleChange}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            />
+          </div>
+          <div>
             <button
               type="submit"
               className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
+            onSubmit={handleSubmit}>
               Submit Project
             </button>
           </div>

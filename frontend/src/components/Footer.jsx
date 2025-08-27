@@ -23,6 +23,7 @@ const Footer = () => (
             <a href="/#about" className="block text-sm text-gray-500 hover:text-black">About</a>
             <Link to="/events" className="block text-sm text-gray-500 hover:text-black">Events</Link>
             <a href="/#testimonials" className="block text-sm text-gray-500 hover:text-black">Testimonials</a>
+            <Link to="/showcase" className="block text-sm text-gray-500 hover:text-black">Showcase</Link>  {/* Added link to showcase*/}
           </div>
         </div>
 

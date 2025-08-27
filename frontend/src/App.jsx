@@ -16,6 +16,9 @@ import ApplyForm from "./pages/ApplyForEvent";  // Import the component
 import { NavigationProvider } from './contexts/NavigationContext';
 import OrganiserDashboard from './pages/OrganiserDashboard.jsx';
 import EventDashboard from './pages/EventDashboard.jsx';
+import ProjectSubmit from './pages/ProjectSubmissionForm.jsx';
+import ProjectShowcase from './pages/ProjectShowcase.jsx';
+import ProjectInfo from './pages/ProjectInfo.jsx'; // Import the new component
 
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -97,7 +100,10 @@ const App = () => {
                 />
                 <Route path="/events/:id/apply" element={<ApplyForm />} />  {/* NEW ROUTE */}
                 <Route path="/org-dashboard" element={<OrganiserDashboard />} />
-                <Route path="/event-dashboard/:id" element={<EventDashboard />} />
+                <Route path="/event-dashboard/:id" element={<EventDashboard />} />   
+                <Route path="/showcase" element={<ProjectShowcase/>} />   {/* NEW ROUTE */ }
+                <Route path="/submit-project" element={<ProjectSubmit/>} />  {/* NEW ROUTE */ }
+                <Route path="/project-details/:projectId" element={<ProjectInfo/>} /> {/* NEW ROUTE */ }
               </Routes>
             </main>
             <Footer />

@@ -7,11 +7,18 @@ import crypto from 'crypto';
  */
 export const getTeams = async (req, res) => {
   try {
+    const userAuth0Id=req.auth.payload.sub;
+    const user=await prisma.user.findFirst({
+      where:{
+        auth0Id:userAuth0Id,
+      }
+    })
+    
     const teams = await prisma.team.findMany({
       where: {
         members: {
           some: {
-            userId: req.auth.payload.sub
+            userId: user.id,
           }
         }
       },
@@ -32,6 +39,7 @@ export const getTeams = async (req, res) => {
     });
     res.json(teams);
   } catch (error) {
+    console.error("Error in getTeams:", error);
     res.status(500).json({ error: 'Failed to fetch teams' });
   }
 };

@@ -152,7 +152,8 @@ export const projectSchema = z.object({
   title: z.string().min(3).max(255),
   description: z.string(),
   githubUrl: z.string().url().optional(),
-  demoUrl: z.string().url().optional()
+  demoUrl: z.string().url().optional(),                                  
+  images: z.array(z.string().url().optional()).optional(),          /*added images in validation*/
 });
 
 // Validation middleware factory

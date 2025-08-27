@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
-import eventsAPI from '../services/eventsAPI';
+import eventsAPI from '@/api/api';  {/* fixed route*/}
 
 const [formData, setFormData] = useState({
   name: '',

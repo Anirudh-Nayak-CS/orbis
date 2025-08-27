@@ -33,7 +33,7 @@ const Events = () => {
   useEffect(() => {
     fetchEvents();
   }, [searchWord, selected]);
-
+  
   const fetchEvents = async () => {
     try {
       setLoading(true);

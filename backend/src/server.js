@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import routes from './routes/index.js';
 import { errorHandler } from './middleware/error.js';
 
+
 const app = express();
 
 // Security middleware
@@ -24,8 +25,7 @@ console.log(process.env.DATABASE_URL)
 // Parse JSON bodies
 app.use(express.json());
 
-// API routes
-app.use('/api', routes);
+app.use('/api', routes); 
 
 // Error handling
 app.use(errorHandler);
